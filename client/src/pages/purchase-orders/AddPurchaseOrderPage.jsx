@@ -10,11 +10,9 @@ const AddPurchaseOrderPage = () => {
   const { isLoading } = useSelector((state) => state.purchaseOrders); // to be created
 
   const handleSubmit = (poData) => {
-    // dispatch(addPurchaseOrder(poData)).then(() => {
-    //   navigate('/purchase-orders');
-    // });
-    console.log('Adding purchase order:', poData);
-    navigate('/purchase-orders');
+    dispatch(addPurchaseOrder(poData)).then(() => {
+      navigate('/purchase-orders');
+    });
   };
 
   return (

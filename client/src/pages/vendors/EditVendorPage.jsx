@@ -16,16 +16,13 @@ const EditVendorPage = () => {
   } = useSelector((state) => state.vendors); // to be created
 
   useEffect(() => {
-    // dispatch(fetchVendorById(vendorId));
-    console.log('Fetching vendor by ID:', vendorId);
+    dispatch(fetchVendorById(vendorId));
   }, [dispatch, vendorId]);
 
   const handleSubmit = (vendorData) => {
-    // dispatch(updateVendor({ id: vendorId, data: vendorData })).then(() => {
-    //   navigate('/vendors');
-    // });
-    console.log('Updating vendor:', vendorId, vendorData);
-    navigate('/vendors');
+    dispatch(updateVendor({ id: vendorId, data: vendorData })).then(() => {
+      navigate('/vendors');
+    });
   };
 
   if (isLoading) {

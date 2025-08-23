@@ -15,6 +15,9 @@ import EditVendorPage from '../pages/vendors/EditVendorPage';
 import PurchaseOrdersPage from '../pages/purchase-orders/PurchaseOrdersPage';
 import AddPurchaseOrderPage from '../pages/purchase-orders/AddPurchaseOrderPage';
 import EditPurchaseOrderPage from '../pages/purchase-orders/EditPurchaseOrderPage';
+import InventoryPage from '../pages/inventory/InventoryPage';
+import AddItemPage from '../pages/inventory/AddItemPage';
+import EditItemPage from '../pages/inventory/EditItemPage';
 import NotFoundPage from '../pages/NotFoundPage';
 
 const router = createBrowserRouter([
@@ -53,6 +56,18 @@ const router = createBrowserRouter([
       {
         path: '/purchase-orders/edit/:poId',
         element: <EditPurchaseOrderPage />,
+      },
+      {
+        path: '/inventory',
+        element: <InventoryPage />,
+      },
+      {
+        path: '/inventory/add',
+        element: <AddItemPage />,
+      },
+      {
+        path: '/inventory/edit/:itemId',
+        element: <EditItemPage />,
       },
     ],
   },

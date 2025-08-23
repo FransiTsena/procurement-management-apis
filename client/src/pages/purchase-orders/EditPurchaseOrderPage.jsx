@@ -16,16 +16,13 @@ const EditPurchaseOrderPage = () => {
   } = useSelector((state) => state.purchaseOrders); // to be created
 
   useEffect(() => {
-    // dispatch(fetchPurchaseOrderById(poId));
-    console.log('Fetching PO by ID:', poId);
+    dispatch(fetchPurchaseOrderById(poId));
   }, [dispatch, poId]);
 
   const handleSubmit = (poData) => {
-    // dispatch(updatePurchaseOrder({ id: poId, data: poData })).then(() => {
-    //   navigate('/purchase-orders');
-    // });
-    console.log('Updating PO:', poId, poData);
-    navigate('/purchase-orders');
+    dispatch(updatePurchaseOrder({ id: poId, data: poData })).then(() => {
+      navigate('/purchase-orders');
+    });
   };
 
   if (isLoading) {

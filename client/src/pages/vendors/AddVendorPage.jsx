@@ -10,11 +10,9 @@ const AddVendorPage = () => {
   const { isLoading } = useSelector((state) => state.vendors); // to be created
 
   const handleSubmit = (vendorData) => {
-    // dispatch(addVendor(vendorData)).then(() => {
-    //   navigate('/vendors');
-    // });
-    console.log('Adding vendor:', vendorData);
-    navigate('/vendors');
+    dispatch(addVendor(vendorData)).then(() => {
+      navigate('/vendors');
+    });
   };
 
   return (

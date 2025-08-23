@@ -1,4 +1,4 @@
-import { useFormik } from 'formik';
+import { useFormik, FieldArray } from 'formik';
 import * as Yup from 'yup';
 import {
   Box,
@@ -7,8 +7,11 @@ import {
   Typography,
   Grid,
   MenuItem,
+  Divider,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import PropTypes from 'prop-types';
+import LineItem from './LineItem';
 
 const PurchaseOrderForm = ({ po, onSubmit, isSubmitting }) => {
   const formik = useFormik({
@@ -21,6 +24,13 @@ const PurchaseOrderForm = ({ po, onSubmit, isSubmitting }) => {
     validationSchema: Yup.object({
       vendorId: Yup.string().required('Vendor is required'),
       status: Yup.string().required('Status is required'),
+      items: Yup.array().of(
+        Yup.object().shape({
+          name: Yup.string().required('Item name is required'),
+          quantity: Yup.number().min(1, 'Quantity must be at least 1').required('Required'),
+          price: Yup.number().min(0, 'Price must be non-negative').required('Required'),
+        })
+      ).min(1, 'At least one item is required'),
       notes: Yup.string(),
     }),
     onSubmit: (values) => {
@@ -28,6 +38,10 @@ const PurchaseOrderForm = ({ po, onSubmit, isSubmitting }) => {
     },
     enableReinitialize: true,
   });
+
+  const calculateTotal = () => {
+    return formik.values.items.reduce((total, item) => total + (item.quantity * item.price), 0);
+  };
 
   // Dummy vendors for the dropdown
   const vendors = [
@@ -79,18 +93,31 @@ const PurchaseOrderForm = ({ po, onSubmit, isSubmitting }) => {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h6" gutterBottom>
-            Items
-          </Typography>
-          {/* A proper item management UI would go here. This is a simplified version. */}
-          <TextField
-            fullWidth
-            label="Item Name"
-            defaultValue={formik.values.items[0].name}
-            // In a real app, you'd handle this with FieldArray from Formik
-          />
-        </Grid>
+      </Grid>
+
+      <Divider sx={{ my: 3 }} />
+
+      <Typography variant="h6" gutterBottom>Items</Typography>
+      <FieldArray name="items">
+        {({ push, remove }) => (
+          <div>
+            {formik.values.items.map((item, index) => (
+              <LineItem key={index} index={index} onRemove={remove} />
+            ))}
+            <Button
+              type="button"
+              startIcon={<AddIcon />}
+              onClick={() => push({ name: '', quantity: 1, price: 0 })}
+            >
+              Add Item
+            </Button>
+          </div>
+        )}
+      </FieldArray>
+
+      <Divider sx={{ my: 3 }} />
+
+      <Grid container>
         <Grid item xs={12}>
           <TextField
             fullWidth
@@ -107,7 +134,11 @@ const PurchaseOrderForm = ({ po, onSubmit, isSubmitting }) => {
           />
         </Grid>
       </Grid>
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+
+      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="h6">
+          Total: ${calculateTotal().toFixed(2)}
+        </Typography>
         <Button
           type="submit"
           variant="contained"

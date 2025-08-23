@@ -8,23 +8,27 @@ import {
   Typography,
   CircularProgress,
   Alert,
+  TablePagination,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { fetchVendors, deleteVendor } from '../../redux/slices/vendorSlice'; // to be created
+import { fetchVendors, deleteVendor } from '../../redux/slices/vendorSlice';
 import VendorList from '../../components/vendors/VendorList';
 import DeleteVendorDialog from '../../components/vendors/DeleteVendorDialog';
+import SearchToolbar from '../../components/shared/SearchToolbar';
 
 const VendorsPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { vendors, isLoading, error } = useSelector((state) => state.vendors); // to be created
+  const { vendors, isLoading, error } = useSelector((state) => state.vendors);
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   useEffect(() => {
-    // dispatch(fetchVendors());
-    console.log('Fetching vendors...');
+    dispatch(fetchVendors());
   }, [dispatch]);
 
   const handleEdit = (vendor) => {
@@ -38,12 +42,32 @@ const VendorsPage = () => {
 
   const handleDeleteConfirm = () => {
     if (selectedVendor) {
-      // dispatch(deleteVendor(selectedVendor._id));
-      console.log('Deleting vendor:', selectedVendor._id);
+      dispatch(deleteVendor(selectedVendor._id));
       setOpenDeleteDialog(false);
       setSelectedVendor(null);
     }
   };
+
+  const handleSearchChange = (event) => {
+    setSearchQuery(event.target.value);
+    setPage(0);
+  };
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  const filteredVendors = (vendors || []).filter((vendor) =>
+    vendor.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const paginatedVendors = filteredVendors.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+
 
   if (isLoading) {
     return (
@@ -65,7 +89,7 @@ const VendorsPage = () => {
 
   return (
     <Container maxWidth="lg">
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h4" component="h1">
           Vendors
         </Typography>
@@ -79,7 +103,16 @@ const VendorsPage = () => {
           Add Vendor
         </Button>
       </Box>
-      <VendorList vendors={vendors || []} onEdit={handleEdit} onDelete={handleDeleteClick} />
+      <SearchToolbar searchQuery={searchQuery} onSearchChange={handleSearchChange} placeholder="Search by vendor name..." />
+      <VendorList vendors={paginatedVendors} onEdit={handleEdit} onDelete={handleDeleteClick} />
+      <TablePagination
+        component="div"
+        count={filteredVendors.length}
+        page={page}
+        onPageChange={handleChangePage}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+      />
       <DeleteVendorDialog
         open={openDeleteDialog}
         onClose={() => setOpenDeleteDialog(false)}

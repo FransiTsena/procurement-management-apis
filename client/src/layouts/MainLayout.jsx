@@ -1,21 +1,19 @@
-import { Box } from '@mui/material';
+import { Box, Toolbar } from '@mui/material';
 import { Outlet } from 'react-router-dom';
-import PropTypes from 'prop-types';
+import Header from '../components/layouts/Header';
+import Sidebar from '../components/layouts/Sidebar';
 
 const MainLayout = () => {
   return (
     <Box sx={{ display: 'flex' }}>
-      {/* Sidebar will go here */}
+      <Header />
+      <Sidebar />
       <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-        {/* Header will go here */}
+        <Toolbar /> {/* For spacing below the AppBar */}
         <Outlet />
       </Box>
     </Box>
   );
-};
-
-MainLayout.propTypes = {
-  children: PropTypes.node,
 };
 
 export default MainLayout;

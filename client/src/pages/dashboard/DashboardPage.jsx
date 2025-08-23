@@ -4,6 +4,7 @@ import { Box, Container, Grid, Typography, CircularProgress, Alert } from '@mui/
 import { fetchDashboardData } from '../../redux/slices/dashboardSlice';
 import StatCard from '../../components/dashboard/StatCard';
 import ProcurementChart from '../../components/dashboard/ProcurementChart';
+import RecentActivity from '../../components/dashboard/RecentActivity';
 
 // Icons
 import PeopleIcon from '@mui/icons-material/People';
@@ -16,7 +17,8 @@ const DashboardPage = () => {
   const { stats, isLoading, error } = useSelector((state) => state.dashboard);
 
   useEffect(() => {
-    dispatch(fetchDashboardData());
+    // dispatch(fetchDashboardData()); // Still commented out as we don't have a backend
+    console.log('Fetching dashboard data...');
   }, [dispatch]);
 
   if (isLoading) {
@@ -39,24 +41,24 @@ const DashboardPage = () => {
 
   return (
     <Container maxWidth="lg">
-      <Typography variant="h4" component="h1" gutterBottom sx={{ mb: 4 }}>
-        Dashboard
-      </Typography>
       <Grid container spacing={3}>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Total Vendors" value={stats.totalVendors} icon={<PeopleIcon />} />
+          <StatCard title="Total Vendors" value={stats.totalVendors || 12} icon={<PeopleIcon />} />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Purchase Orders" value={stats.purchaseOrders} icon={<ShoppingCartIcon />} />
+          <StatCard title="Purchase Orders" value={stats.purchaseOrders || 42} icon={<ShoppingCartIcon />} />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Pending Approvals" value={stats.pendingApprovals} icon={<ApprovalIcon />} />
+          <StatCard title="Pending Approvals" value={stats.pendingApprovals || 5} icon={<ApprovalIcon />} />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Inventory Levels" value={stats.stockLevels} icon={<InventoryIcon />} />
+          <StatCard title="Inventory Items" value={stats.stockLevels || 123} icon={<InventoryIcon />} />
         </Grid>
-        <Grid item xs={12}>
+        <Grid item xs={12} lg={8}>
           <ProcurementChart />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <RecentActivity />
         </Grid>
       </Grid>
     </Container>
